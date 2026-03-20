@@ -1,69 +1,65 @@
-# Cal+Meet for Zen
+# Glance
 
-Estensione Firefox/Zen Browser che porta Google Calendar nella toolbar:
-- **Anteprima del giorno** cliccando sull'icona
-- **Notifiche automatiche** 2 minuti prima di ogni Google Meet
-- **Badge** sul'icona con il conteggio dei Meet imminenti (< 15 min)
-- **Join diretto** dal popup o dalla notifica di sistema
+A Firefox / Zen Browser extension that brings Google Calendar to your toolbar — with smart notifications for upcoming video calls.
+
+- **Day at a glance** — click the icon to see today's events
+- **Automatic notifications** before upcoming calls (configurable timing)
+- **Badge** on the toolbar icon with the count of imminent calls (< 15 min)
+- **One-click join** from the popup or the desktop notification
+
+Supports Google Meet, Zoom, Microsoft Teams, Webex, GoToMeeting, Jitsi, Whereby, BlueJeans, and Amazon Chime links — detected from event descriptions, locations, and calendar conference data.
 
 ---
 
-## Installazione
+## Installation
 
-### 1. Configura Google Cloud Console
+### 1. Set up Google Cloud Console
 
-1. Vai su [console.cloud.google.com](https://console.cloud.google.com)
-2. Crea un nuovo progetto (es. `CalMeet Zen`)
-3. **API & Services → Library** → cerca e abilita **Google Calendar API**
+1. Go to [console.cloud.google.com](https://console.cloud.google.com)
+2. Create a new project (e.g. `Glance`)
+3. **API & Services → Library** → search for and enable **Google Calendar API**
 4. **API & Services → Credentials → Create Credentials → OAuth client ID**
    - Application type: **Web application**
-   - Nome: `CalMeet Zen Extension`
-   - **Authorized redirect URIs**: aggiungi esattamente l'URI mostrato nelle impostazioni dell'estensione
-     (in Zen/Firefox tipicamente `https://<hash>.extensions.allizom.org/`)
-5. Assicurati che il **Client ID** usato in Google Cloud coincida con quello integrato nell'estensione.
+   - Name: `Glance Extension`
+   - **Authorized redirect URIs**: add exactly the URI shown in the extension's settings
+     (in Zen/Firefox typically `https://<hash>.extensions.allizom.org/`)
+5. Make sure the **Client ID** in Google Cloud matches the one embedded in the extension.
 
-> ⚠️ In fase di sviluppo/test, aggiungi il tuo account Google in
+> During development, add your Google account as a test user under
 > **OAuth consent screen → Test users**
 
-### 2. Installa l'estensione in Zen/Firefox
+### 2. Install the extension
 
-**Modalità sviluppatore (temporanea):**
+**Temporary (developer mode):**
 
 ```
 about:debugging → This Firefox → Load Temporary Add-on
 ```
-Seleziona il file `manifest.json` nella cartella dell'estensione.
 
-**Modalità permanente (firmata):**
+Select the `manifest.json` file in the extension folder.
+
+**Permanent (signed):**
 
 ```bash
-# Installa web-ext
 npm install -g web-ext
-
-# Nella cartella dell'estensione
-web-ext build         # crea lo zip
-web-ext sign          # richiede API key Mozilla (addons.mozilla.org)
+web-ext build    # creates a zip
+web-ext sign     # requires a Mozilla AMO API key
 ```
 
-### 3. Prima configurazione
+### 3. First-time setup
 
-1. Clicca sull'icona ⚙ nell'estensione
-2. Copia il **Redirect URI** mostrato e aggiungilo su Google Cloud Console senza modificarlo
-3. Configura le notifiche e salva
-4. Clicca **Accedi con Google**
-5. Autorizza l'accesso al Calendar (read-only)
-
-## Note di pubblicazione
-
-- Il repository non deve contenere export di credenziali Google o file `client_secret*.json`.
-- La configurazione pubblica usa **PKCE** e non richiede `Client Secret` nell'estensione.
+1. Click the settings icon in the extension popup
+2. Copy the **Redirect URI** shown and add it to Google Cloud Console exactly as-is
+3. Configure notification settings and save
+4. Click **Sign in with Google**
+5. Grant read-only Calendar access
 
 ---
 
-## Struttura
+## Project structure
 
 ```
-gcal-zen-extension/
+glance/
 ├── manifest.json
 ├── icons/
 │   ├── icon16.png
@@ -71,31 +67,34 @@ gcal-zen-extension/
 │   ├── icon48.png
 │   └── icon128.png
 ├── background/
-│   └── worker.js        # OAuth, polling Calendar, allarmi
-└── popup/
-    ├── popup.html
-    ├── popup.css
-    └── popup.js
+│   └── worker.js          # OAuth, calendar polling, alarms, notifications
+├── popup/
+│   ├── popup.html
+│   ├── popup.css
+│   └── popup.js
+└── cloudflare-worker/
+    ├── worker.js          # OAuth token exchange proxy
+    └── wrangler.toml
 ```
 
-## Permessi richiesti
+## Permissions
 
-| Permesso | Motivo |
+| Permission | Purpose |
 |---|---|
-| `identity` | OAuth flow con Google |
-| `alarms` | Polling periodico Calendar (ogni 5 min) |
-| `notifications` | Notifiche Meet imminente |
-| `storage` | Cache eventi e token OAuth |
+| `identity` | Google OAuth flow |
+| `alarms` | Periodic calendar polling (every 5 min) and meeting checks (every 1 min) |
+| `notifications` | Desktop notifications before upcoming calls |
+| `storage` | Event cache, OAuth tokens, notification settings |
 | `https://www.googleapis.com/*` | Google Calendar API |
+| `https://glance-oauth.martorana.workers.dev/` | OAuth token exchange proxy |
 
 ## Privacy
 
-Nessun dato viene inviato a server terzi oltre alle chiamate necessarie verso Google OAuth e Google Calendar API.
+No data is sent to any third-party server beyond the necessary calls to Google OAuth and the Google Calendar API. The OAuth token exchange is handled by a self-hosted Cloudflare Worker that never persists tokens.
 
-In `browser.storage.local` vengono salvati solo questi dati:
+Only the following data is stored locally in `browser.storage.local`:
 
-- configurazione locale notifiche e metadati OAuth minimi
-- token OAuth e metadati di scadenza
-- lista account collegati
-- cache degli eventi del giorno
-- preferenze notifiche
+- OAuth tokens and expiry metadata
+- Connected account list (email, name, profile picture)
+- Today's event cache
+- Notification preferences
