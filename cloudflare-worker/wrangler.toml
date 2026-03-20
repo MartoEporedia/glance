@@ -1,0 +1,10 @@
+name = "glance-oauth"
+main = "worker.js"
+compatibility_date = "2024-01-01"
+
+[[kv_namespaces]]
+binding = "AUTH_STATE"
+id = "7818eb69899149519b7b926f6153c05b"  # wrangler kv:namespace create AUTH_STATE
+
+# Secrets (non vanno qui — impostare con CLI):
+#   wrangler secret put CLIENT_SECRET

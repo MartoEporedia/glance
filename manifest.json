@@ -1,0 +1,42 @@
+{
+  "manifest_version": 3,
+  "name": "Glance",
+  "version": "1.0.0",
+  "description": "Google Calendar preview e notifiche per le call imminenti nella toolbar",
+  "permissions": [
+    "alarms",
+    "notifications",
+    "storage",
+    "identity"
+  ],
+  "host_permissions": [
+    "https://www.googleapis.com/*",
+    "https://accounts.google.com/*",
+    "https://glance-oauth.martorana.workers.dev/"
+  ],
+  "background": {
+    "scripts": ["background/worker.js"],
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    },
+    "default_title": "Glance"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "glance@martoranamarco.it",
+      "strict_min_version": "109.0"
+    }
+  }
+}
