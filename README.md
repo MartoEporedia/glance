@@ -1,4 +1,8 @@
 # Glance
+![License](https://img.shields.io/badge/license-MIT-orange.svg?style=flat)
+![Last Commit](https://img.shields.io/github/last-commit/MartoEporedia/glance)
+![Repo Size](https://img.shields.io/github/repo-size/MartoEporedia/glance)
+![Issues](https://img.shields.io/github/issues/MartoEporedia/glance)
 
 A Firefox / Zen Browser extension that brings Google Calendar to your toolbar — with smart notifications for upcoming video calls.
 
